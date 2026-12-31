@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unbiased Career & Exam Path Explorer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Hide scrollbar for horizontal category tabs on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Smooth slide-up animation for mobile bottom sheets */
+    @keyframes slideUp {
+      from {
+        transform: translateY(100%);
+        opacity: 0.6;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+    .animate-slide-up {
+      animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    /* Custom range slider styling */
+    input[type='range'] {
+      accent-color: #4f46e5;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased min-h-screen pb-28">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <!-- Compass SVG Icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="currentColor"></polygon>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-tight">
+            Career &amp; Exam Path Explorer
+          </h1>
+          <p class="text-xs text-slate-500">Honest odds, timelines &amp; Plan-B backups for Indian students</p>
+        </div>
+      </div>
+      <div class="inline-flex items-center gap-1.5 self-start sm:self-auto px-2.5 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-700 text-[11px] font-semibold tracking-wide">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        100% Unbiased &bull; Zero Coaching Ads &bull; Offline-Ready
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-4 space-y-5">
+
+    <!-- 15-Second Live Eligibility Filter Card -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <!-- Filter Header (Collapsible toggle on mobile) -->
+      <div class="px-4 py-3.5 flex items-center justify-between border-b border-slate-100">
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-indigo-50 text-indigo-600 text-xs font-bold">1</span>
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">15-Second Eligibility Filter</h2>
+            <p id="mobileFilterSummary" class="text-xs text-slate-500 sm:hidden">Graduate &bull; Age 23 &bull; All India</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="resetFiltersBtn"
+            type="button"
+            class="text-xs font-semibold text-slate-500 hover:text-indigo-600 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 transition"
+          >
+            Reset
+          </button>
+          <button
+            id="toggleFilterBtn"
+            type="button"
+            aria-expanded="true"
+            class="sm:hidden inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 bg-indigo-50 px-2.5 py-1.5 rounded-lg"
+          >
+            <span id="toggleFilterText">Hide</span>
+            <svg id="toggleFilterChevron" class="w-3.5 h-3.5 transition-transform rotate-180" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Controls -->
+      <div id="filterBody" class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Qualification -->
+        <div>
+          <label for="qualificationSelect" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            Highest Qualification
+          </label>
+          <select
+            id="qualificationSelect"
+            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition"
+          >
+            <option value="10th Pass">10th Pass</option>
+            <option value="12th Pass">12th Pass</option>
+            <option value="Graduate" selected>Graduate</option>
+            <option value="Graduate + B.Ed">Graduate + B.Ed</option>
+            <option value="Post-Graduate">Post-Graduate</option>
+          </select>
+        </div>
+
+        <!-- Stream -->
+        <div>
+          <label for="streamSelect" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            Stream / Background
+          </label>
+          <select
+            id="streamSelect"
+            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition"
+          >
+            <option value="Any" selected>Any Stream</option>
+            <option value="Arts / Humanities">Arts / Humanities</option>
+            <option value="Science">Science</option>
+            <option value="Commerce">Commerce</option>
+          </select>
+        </div>
+
+        <!-- State -->
+        <div>
+          <label for="stateSelect" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            Target State
+          </label>
+          <select
+            id="stateSelect"
+            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-800 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition"
+          >
+            <option value="All India (Show All)" selected>All India (Show All)</option>
+            <option value="West Bengal">West Bengal</option>
+            <option value="Uttar Pradesh">Uttar Pradesh</option>
+            <option value="Maharashtra">Maharashtra</option>
+            <option value="Delhi">Delhi</option>
+            <option value="Other States">Other States</option>
+          </select>
+        </div>
+
+        <!-- Age Slider -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="ageSlider" class="text-xs font-semibold text-slate-700">Your Age (General)</label>
+            <span id="ageBadge" class="px-2 py-0.5 rounded-md bg-indigo-600 text-white text-xs font-bold">23 yrs</span>
+          </div>
+          <div class="pt-1.5">
+            <input
+              id="ageSlider"
+              type="range"
+              min="18"
+              max="45"
+              value="23"
+              class="w-full h-2 bg-slate-200 rounded-lg cursor-pointer"
+            />
+            <div class="flex justify-between text-[11px] text-slate-400 mt-1 font-medium">
+              <span>18</span>
+              <span>30</span>
+              <span>45</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Result Count Banner -->
+      <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <p id="resultCountBanner" class="font-semibold text-slate-700">
+          Showing 0 of 20 paths you qualify for
+        </p>
+        <p class="text-slate-500">
+          OBC (+3 yrs) &amp; SC/ST (+5 yrs) relaxations apply to Govt exams
+        </p>
+      </div>
+    </section>
+
+    <!-- Category Tabs -->
+    <section aria-label="Category filter">
+      <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- Results Grid -->
+    <section id="resultsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- Cards rendered dynamically by JS -->
+    </section>
+
+    <!-- Empty State -->
+    <section id="emptyState" class="hidden bg-white rounded-2xl border border-slate-200 p-8 text-center">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
+        </svg>
+      </div>
+      <h3 class="text-base font-bold text-slate-800">No matching paths for this exact filter</h3>
+      <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">
+        Try switching to another category tab, adjusting your age, or resetting the filters to explore all 20 verified paths.
+      </p>
+      <button
+        id="emptyResetBtn"
+        type="button"
+        class="mt-4 px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition"
+      >
+        Reset All Filters
+      </button>
+    </section>
+  </main>
+
+
+  <!-- Subtle Footer -->
+  <footer class="max-w-5xl mx-auto px-4 pt-8 pb-4 text-center text-xs text-slate-400">
+    <p>Unbiased Career &amp; Exam Path Explorer &bull; 20 Verified Paths &bull; Zero Coaching Ads &bull; Self-contained &amp; Offline-Ready</p>
+    <p class="mt-1">Verify exact age limits, vacancies &amp; dates on the official portals before applying.</p>
+  </footer>
+
+  <!-- Floating Sticky Bottom Compare Bar -->
+  <div
+    id="compareBar"
+    class="fixed bottom-0 inset-x-0 z-40 transform translate-y-full transition-transform duration-200 ease-out pointer-events-none"
+  >
+    <div class="max-w-5xl mx-auto px-4 pb-4">
+      <div class="pointer-events-auto bg-slate-900 text-white rounded-2xl shadow-xl border border-slate-700 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-wrap" id="compareBarPills">
+          <!-- Pinned items rendered here -->
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            id="clearCompareBtn"
+            type="button"
+            class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800 transition"
+          >
+            Clear
+          </button>
+          <button
+            id="openCompareModalBtn"
+            type="button"
+            class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 disabled:bg-slate-700 disabled:text-slate-400 text-white text-xs sm:text-sm font-bold transition shadow-sm"
+          >
+            Compare Side-by-Side
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Path Deep-Dive Modal / Mobile Bottom Sheet -->
+  <div
+    id="detailModal"
+    class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div
+      id="detailModalCard"
+      class="w-full sm:max-w-2xl bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden animate-slide-up"
+    >
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-100 flex items-start justify-between gap-3 shrink-0">
+        <div>
+          <div id="detailBadges" class="flex flex-wrap items-center gap-1.5 mb-1.5"></div>
+          <h3 id="detailTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug"></h3>
+        </div>
+        <button
+          id="closeDetailModalBtn"
+          type="button"
+          aria-label="Close modal"
+          class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition shrink-0"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Body -->
+      <div id="detailBody" class="p-5 overflow-y-auto space-y-5 text-sm">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <button
+          id="detailCompareToggleBtn"
+          type="button"
+          class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-100 transition"
+        >
+          + Pin to Compare
+        </button>
+        <a
+          id="detailOfficialLink"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition shadow-sm"
+        >
+          <span id="detailOfficialLinkText">Official Portal</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Side-by-Side Comparison Modal -->
+  <div
+    id="compareModal"
+    class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-0 sm:p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="w-full sm:max-w-3xl bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden animate-slide-up">
+      <!-- Header -->
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Side-by-Side Reality Check</h3>
+          <p class="text-xs text-slate-500">Compare real odds, timelines, pay &amp; Plan-B safety</p>
+        </div>
+        <button
+          id="closeCompareModalBtn"
+          type="button"
+          aria-label="Close comparison"
+          class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Comparison Table Body -->
+      <div id="compareModalBody" class="p-4 sm:p-5 overflow-y-auto">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Footer -->
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <button
+          id="copyWhatsAppBtn"
+          type="button"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition shadow-sm"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+          </svg>
+          Copy Comparison for WhatsApp
+        </button>
+        <button
+          id="doneCompareBtn"
+          type="button"
+          class="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-semibold hover:bg-slate-100 transition"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] hidden items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold shadow-lg"
+  >
+    <span id="toastMessage">Copied!</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. VERIFIED 2026 DATASET (20 INDIAN CAREER & EXAM PATHS)
+    // =========================================================================
+    const RAW_CAREER_PATHS = [
+      {
+        "id": "ssc-cgl",
+        "title": "SSC CGL (Central Govt Group B/C)",
+        "category": "Govt & PSU",
+        "state": "All India",
+        "min_qualification": "Graduate",
+        "allowed_streams": [
+          "Any"
+        ],
+        "age_min": 18,
+        "age_max": 32,
+        "effort_tag": "High Competition",
+        "selection_odds": "1 in ~200",
+        "avg_timeline_months": 14,
+        "in_hand_salary": "₹48,000 - ₹72,000/mo",
+        "five_year_growth": "₹65,000 - ₹95,000/mo",
+        "syllabus_overlap": [
+          "ssc-chsl",
+          "rrb-ntpc",
+          "wbpsc-clerkship"
+        ],
+        "reality_check": [
+          "Top posts (MEA, Income Tax, Excise) require scoring in the top 0.2%.",
+          "Normalization across shifts can swing final ranks unpredictably.",
+          "Home-state posting is not guaranteed for lower ranks."
+        ],
+        "plan_b": [
+          "SSC CHSL / CPO",
+          "State PSC Clerkship",
+          "Private Bank Operations"
+        ],
+        "official_url": "https://ssc.gov.in"
+      },
+      {
+        "id": "ssc-chsl",
+        "title": "SSC CHSL (LDC / JSA / DEO)",
+        "category": "Govt & PSU",
+        "state": "All India",
+        "min_qualification": "12th",
+        "allowed_streams": [
+          "Any"
+        ],
+        "age_min": 18,
+        "age_max": 27,
+        "effort_tag": "High Competition",
+        "selection_odds": "1 in ~350",
+        "avg_timeline_months": 13,
+        "in_hand_salary": "₹32,000 - ₹42,000/mo",
+        "five_year_growth": "₹45,000 - ₹58,000/mo",
+        "syllabus_overlap": [
+          "ssc-cgl",
+          "wbpsc-clerkship",
+          "rrb-ntpc"
+        ],
+        "reality_check": [
+          "Overqualified graduates and CGL aspirants dominate the merit list.",
+          "Typing speed (35 WPM English / 30 WPM Hindi) is a mandatory qualifier.",
+          "Promotions in clerical cadres are slow without departmental exams."
+        ],
+        "plan_b": [
+          "WBPSC Clerkship",
+          "RRB NTPC",
+          "Back-Office Data Operations"
+        ],
+        "official_url": "https://ssc.gov.in"
+      },
+      {
+        "id": "rrb-ntpc",
+        "title": "RRB NTPC (Railways Non-Technical)",
+        "category": "Govt & PSU",
+        "state": "All India",
+        "min_qualification": "12th",
+        "allowed_streams": [
+          "Any"
+        ],
+        "age_min": 18,
+        "age_max": 33,
+        "effort_tag": "High Competition",
+        "selection_odds": "1 in ~400",
+        "avg_timeline_months": 20,
+        "in_hand_salary": "₹30,000 - ₹52,000/mo",
+        "five_year_growth": "₹45,000 - ₹70,000/mo",
+        "syllabus_overlap": [
+          "ssc-cgl",
+          "ssc-chsl",
+          "wbpsc-clerkship"
+        ],
+        "reality_check": [
+          "Recruitment cycles can stretch 1.5 to 2.5 years from notification to joining.",
+          "Station Master and Guard roles involve rotational night shifts.",
+          "Cutoffs vary sharply by Railway Zone; choosing the wrong zone hurts odds."
+        ],
+        "plan_b": [
+          "SSC CHSL / CGL",
+          "State Transport / Police Admin",
+          "Logistics Coordinator"
+        ],
+        "official_url": "https://www.rrbcdg.gov.in"
+      },
+      {
+        "id": "ibps-po",
+        "title": "IBPS PO (Public Sector Bank Officer)",
+        "category": "Govt & PSU",
+        "state": "All India",
+        "min_qualification": "Graduate",
+        "allowed_streams": [
+          "Any"
+        ],
+        "age_min": 20,
+        "age_max": 30,
+        "effort_tag": "High Competition",
+        "selection_odds": "1 in ~150",
+        "avg_timeline_months": 9,
+        "in_hand_salary": "₹58,000 - ₹68,000/mo",
+        "five_year_growth": "₹85,000 - ₹1,05,000/mo",
+        "syllabus_overlap": [
+          "ibps-clerk",
+          "private-bank-ops"
+        ],
+        "reality_check": [
+          "Fastest exam-to-joining cycle among govt jobs (~9 months), but high work pressure.",
+          "Cross-selling insurance, mutual funds, and loan targets are part of daily branch life.",
+          "Frequent transfers every 3 years, including rural postings."
+        ],
+        "plan_b": [
+          "IBPS Clerk",
+          "Private Bank Relationship Manager",
+          "Credit Risk Analyst"
+        ],
+        "official_url": "https://www.ibps.in"
+      },
+      {
+        "id": "ibps-clerk",
+        "title": "IBPS Clerk (Customer Service Associate)",
+        "category": "Govt & PSU",
+        "state": "All India",
+        "min_qualification": "Graduate",
+        "allowed_streams": [
+          "Any"
+        ],
+        "age_min": 20,
+        "age_max": 28,
+        "effort_tag": "Moderate",
+        "selection_odds": "1 in ~120",
+        "avg_timeline_months": 9,
+        "in_hand_salary": "₹36,000 - ₹42,000/mo",
+        "five_year_growth": "₹50,000 - ₹65,000/mo",
+        "syllabus_overlap": [
+          "ibps-po",
+          "private-bank-ops"
+        ],
+        "reality_check": [
+          "Better work-life balance and home-state posting compared to PO.",
+          "No interview round—selection depends 100% on Mains score and local language proficiency.",
+          "Heavy customer-facing counter workload during peak hours."
+        ],
+        "plan_b": [
+          "IBPS PO",
+          "Private Bank Operations",
+          "Accounting & Tally Executive"
+        ],
+        "official_url": "https://www.ibps.in"
+      },
+      {
+        "id": "wbpsc-clerkship",
+        "title": "WBPSC Clerkship (Lower Division Assistant)",
+        "category": "Govt & PSU",
+        "state": "West Bengal",
+        "min_qualification": "10th",
+        "allowed_streams": [
+          "Any"
+        ],
+        "age_min": 18,
+        "age_max": 40,
+        "effort_tag": "High Competition",
+        "selection_odds": "1 in ~180",
+        "avg_timeline_months": 18,
+        "in_hand_salary": "₹26,000 - ₹30,000/mo",
+        "five_year_growth": "₹34,000 - ₹42,000/mo",
+        "syllabus_overlap": [
+          "ssc-chsl",
+          "rrb-ntpc",
+          "wbcs"
+        ],
+        "reality_check": [
+          "Notifications are irregular—never treat this as your sole annual exam.",
+          "Part-II descriptive writing (English & Bengali) decides the final merit list.",
+          "Computer typing test (20 WPM Eng / 10 WPM Beng) eliminates unprepared high scorers."
+        ],
+        "plan_b": [
+          "SSC CHSL / MTS",
+          "RRB NTPC",
+          "Private Office Admin / Data Entry"
+        ],
+        "official_url": "https://psc.wb.gov.in"
+      },
+      {
+        "id": "wbcs",
+        "title": "WBCS (West Bengal Civil Service)",
+        "category": "Govt & PSU",
+        "state": "West Bengal",
+        "min_qualification": "Graduate",
+        "allowed_streams": [
+          "Any"
+        ],
+        "age_min": 21,
+        "age_max": 36,
+        "effort_tag": "High Competition",
+        "selection_odds": "1 in ~800",
+        "avg_timeline_months": 24,
+        "in_hand_salary": "₹42,000 - ₹68,000/mo",
+        "five_year_growth": "₹60,000 - ₹90,000/mo",
+        "syllabus_overlap": [
+          "upsc-cse",
+          "wbpsc-clerkship"
+        ],
+        "reality_check": [
+          "Multi-stage process (Prelims, Mains, Personality Test) frequently takes 2+ years.",
+          "Only Group A & B offer top administrative authority; Group C & D have lower pay scales.",
+          "Strong command over Bengali/Nepali reading and writing is mandatory."
+        ],
+        "plan_b": [
+          "WBPSC Miscellaneous / Clerkship",
+          "SSC CGL",
+          "EdTech / Content Writing"
+        ],
+        "official_url": "https://psc.wb.gov.in"
+      },
+      {
+        "id": "upsc-cse",
+        "title": "UPSC Civil Services (IAS / IPS / IFS)",
+        "category": "Govt & PSU",
+        "state": "All India",
+        "min_qualification": "Graduate",
+        "allowed_streams": [
+          "Any"
+        ],
+        "age_min": 21,
+        "age_max": 32,
+        "effort_tag": "High Competition",
+        "selection_odds": "1 in ~1,000",
+        "avg_timeline_months": 24,
+        "in_hand_salary": "₹75,000 - ₹90,000/mo",
+        "five_year_growth": "₹1,05,000 - ₹1,35,000/mo",
+        "syllabus_overlap": [
+          "wbcs",
+          "ugc-net"
+        ],
+        "reality_check": [
+          "Over 99% of serious candidates do not make the final list; cap attempts strictly at 2–3.",
+          "CSAT (Prelims Paper II) increasingly eliminates strong General Studies candidates.",
+          "Opportunity cost of 3–4 unemployed years can severely hurt private-sector reentry."
+        ],
+        "plan_b": [
+          "State PCS (WBCS / UPPSC)",
+          "Public Policy / Think Tanks",
+          "EdTech Faculty / Content"
+        ],
+        "official_url": "https://upsc.gov.in"
+      },
+      {
+        "id": "ctet",
+        "title": "CTET (Central Teacher Eligibility Test)",
+        "category": "Teaching & Academic",
+        "state": "All India",
+        "min_qualification": "B.Ed / D.El.Ed",
+        "allowed_streams": [
+          "Any"
+        ],
+        "age_min": 18,
+        "age_max": 45,
+        "effort_tag": "Moderate",
+        "selection_odds": "1 in ~5 (Qualifying)",
+        "avg_timeline_months": 4,
+        "in_hand_salary": "Eligibility Certificate",
+        "five_year_growth": "Unlocks ₹35k - ₹75k/mo roles",
+        "syllabus_overlap": [
+          "kvs-nvs-tgt",
+          "wbssc-slst"
+        ],
+        "reality_check": [
+          "Passing CTET does NOT give you a job—it only makes you eligible to apply for recruitment exams.",
+          "Certificate is valid for life, so clearing it early removes recurring pressure.",
+          "Paper 2 (Classes 6–8) has a much lower pass rate (~10–15%) than Paper 1."
+        ],
+        "plan_b": [
+          "Private CBSE / ICSE Schools",
+          "Online Tutoring",
+          "Curriculum Development"
+        ],
+        "official_url": "https://ctet.nic.in"
+      },
+      {
+        "id": "kvs-nvs-tgt",
+        "title": "KVS / NVS Trained Graduate Teacher (TGT)",
+        "category": "Teaching & Academic",
+        "state": "All India",
+        "min_qualification": "B.Ed / D.El.Ed",
+        "allowed_streams": [
+          "Any"
+        ],
+        "age_min": 21,
+        "age_max": 35,
+        "effort_tag": "High Competition",
+        "selection_odds": "1 in ~110",
+        "avg_timeline_months": 12,
+        "in_hand_salary": "₹58,000 - ₹68,000/mo",
+        "five_year_growth": "₹75,000 - ₹90,000/mo",
+        "syllabus_overlap": [
+          "ctet",
+          "wbssc-slst",
+          "private-school-teaching"
+        ],
+        "reality_check": [
+          "Requires CTET Paper 2 qualification before applying.",
+          "Vacancies do not come every year (typically every 2–3 years).",
+          "All-India transfer liability—NVS roles are residential campuses in rural districts."
+        ],
+        "plan_b": [
+          "DSSSB / EMRS Teaching",
+          "Army Public School (APS)",
+          "Private CBSE Schools"
+        ],
+        "official_url": "https://kvsangathan.nic.in"
+      },
+      {
+        "id": "wbssc-slst",
+        "title": "WBSSC SLST (State Govt-Aided School Teacher)",
+        "category": "Teaching & Academic",
+        "state": "West Bengal",
+        "min_qualification": "B.Ed / D.El.Ed",
+        "allowed_streams": [
+          "Any"
+        ],
+        "age_min": 21,
+        "age_max": 40,
+        "effort_tag": "High Competition",
+        "selection_odds": "1 in ~150",
+        "avg_timeline_months": 24,
+        "in_hand_salary": "₹38,000 - ₹48,000/mo",
+        "five_year_growth": "₹48,000 - ₹62,000/mo",
+        "syllabus_overlap": [
+          "ctet",
+          "kvs-nvs-tgt",
+          "private-school-teaching"
+        ],
+        "reality_check": [
+          "Recruitment schedules face frequent legal and administrative delays.",
+          "Subject-specific mastery (Honours/PG level) matters far more than general aptitude.",
+          "Never stay unemployed waiting solely for the next state notification."
+        ],
+        "plan_b": [
+          "KVS / NVS / EMRS",
+          "Private CBSE/ICSE Schools",
+          "EdTech Content & Tutoring"
+        ],
+        "official_url": "https://www.westbengalssc.com"
+      },
+      {
+        "id": "ugc-net",
+        "title": "UGC NET (Assistant Professor & JRF)",
+        "category": "Teaching & Academic",
+        "state": "All India",
+        "min_qualification": "Postgraduate",
+        "allowed_streams": [
+          "Any"
+        ],
+        "age_min": 21,
+        "age_max": 45,
+        "effort_tag": "Moderate",
+        "selection_odds": "1 in ~16 (NET) / 1 in ~100 (JRF)",
+        "avg_timeline_months": 6,
+        "in_hand_salary": "₹37,000/mo (JRF) / ₹55k+ (Asst Prof)",
+        "five_year_growth": "₹80,000 - ₹1,20,000/mo",
+        "syllabus_overlap": [
+          "wbssc-slst",
+          "content-curriculum-writer"
+        ],
+        "reality_check": [
+          "Clearing NET alone rarely lands a permanent college job immediately; many start as guest/contract faculty.",
+          "JRF age limit is 30 years (with relaxations), though Assistant Professor has no upper age limit.",
+          "Held twice a year, making it one of the most predictable academic exams."
+        ],
+        "plan_b": [
+          "PhD with JRF Stipend",
+          "Private University Lecturer",
+          "Academic Publishing / Editing"
+        ],
+        "official_url": "https://ugcnet.nta.ac.in"
+      },
+      {
+        "id": "private-school-teaching",
+        "title": "CBSE / ICSE / International School Teacher",
+        "category": "Teaching & Academic",
+        "state": "All India",
+        "min_qualification": "B.Ed / D.El.Ed",
+        "allowed_streams": [
+          "Any"
+        ],
+        "age_min": 21,
+        "age_max": 45,
+        "effort_tag": "Skill-First",
+        "selection_odds": "1 in ~15 (Demo Class)",
+        "avg_timeline_months": 2,
+        "in_hand_salary": "₹20,000 - ₹45,000/mo",
+        "five_year_growth": "₹40,000 - ₹85,000/mo",
+        "syllabus_overlap": [
+          "ctet",
+          "kvs-nvs-tgt",
+          "content-curriculum-writer"
+        ],
+        "reality_check": [
+          "Tier-2/3 private schools often underpay freshers (₹15k–₹22k); metro & international schools pay far better.",
+          "Your 15-minute live demo class and English fluency outweigh your degree marks.",
+          "Hiring peaks sharply between January and March for the April academic session."
+        ],
+        "plan_b": [
+          "Online 1-on-1 Tutoring",
+          "Instructional Design",
+          "KVS / NVS Recruitment"
+        ],
+        "official_url": "https://www.cbse.gov.in"
+      },
+      {
+        "id": "frontend-dev",
+        "title": "Junior Software / Frontend Developer",
+        "category": "Private & Skill-Based",
+        "state": "All India",
+        "min_qualification": "12th",
+        "allowed_streams": [
+          "Any"
+        ],
+        "age_min": 18,
+        "age_max": 40,
+        "effort_tag": "Skill-First",
+        "selection_odds": "Portfolio-Driven",
+        "avg_timeline_months": 6,
+        "in_hand_salary": "₹30,000 - ₹60,000/mo",
+        "five_year_growth": "₹90,000 - ₹1,80,000/mo",
+        "syllabus_overlap": [
+          "ui-ux-designer",
+          "data-analyst"
+        ],
+        "reality_check": [
+          "Entry-level hiring is saturated with tutorial-copy portfolios; real deployed projects are mandatory.",
+          "Non-CS graduates can break in, but must expect 100+ applications before their first offer.",
+          "Continuous upskilling (React, TypeScript, AI tools) is required to stay relevant."
+        ],
+        "plan_b": [
+          "Freelance Web Development",
+          "No-Code / WordPress Developer",
+          "QA / Software Testing"
+        ],
+        "official_url": "https://roadmap.sh/frontend"
+      },
+      {
+        "id": "data-analyst",
+        "title": "Business / Data Analyst (SQL, Excel, Power BI)",
+        "category": "Private & Skill-Based",
+        "state": "All India",
+        "min_qualification": "Graduate",
+        "allowed_streams": [
+          "Any"
+        ],
+        "age_min": 20,
+        "age_max": 40,
+        "effort_tag": "Skill-First",
+        "selection_odds": "Portfolio-Driven",
+        "avg_timeline_months": 5,
+        "in_hand_salary": "₹32,000 - ₹55,000/mo",
+        "five_year_growth": "₹85,000 - ₹1,50,000/mo",
+        "syllabus_overlap": [
+          "frontend-dev",
+          "digital-marketing",
+          "private-bank-ops"
+        ],
+        "reality_check": [
+          "Paid bootcamps promising '100% placement' rarely deliver; self-built SQL/Power BI case studies win interviews.",
+          "Most junior roles are 70% Excel/SQL data cleaning and 30% dashboard reporting.",
+          "Strong business communication matters as much as technical formulas."
+        ],
+        "plan_b": [
+          "MIS Executive",
+          "Operations Analyst",
+          "Digital Marketing Analytics"
+        ],
+        "official_url": "https://roadmap.sh/data-analyst"
+      },
+      {
+        "id": "digital-marketing",
+        "title": "Digital & Performance Marketing Specialist",
+        "category": "Private & Skill-Based",
+        "state": "All India",
+        "min_qualification": "12th",
+        "allowed_streams": [
+          "Any"
+        ],
+        "age_min": 18,
+        "age_max": 40,
+        "effort_tag": "Skill-First",
+        "selection_odds": "Portfolio-Driven",
+        "avg_timeline_months": 3,
+        "in_hand_salary": "₹20,000 - ₹38,000/mo",
+        "five_year_growth": "₹65,000 - ₹1,30,000/mo",
+        "syllabus_overlap": [
+          "content-curriculum-writer",
+          "data-analyst"
+        ],
+        "reality_check": [
+          "Certificates alone have almost zero hiring value—running a small real ad budget or growing a page proves skill.",
+          "Agency roles involve tight client deadlines and high accountability for ROI.",
+          "Specializing in Meta/Google Ads or SEO pays significantly more than generic social media posting."
+        ],
+        "plan_b": [
+          "Freelance Ad Management",
+          "E-commerce Marketplace Manager",
+          "Content Strategist"
+        ],
+        "official_url": "https://skillshop.withgoogle.com"
+      },
+      {
+        "id": "content-curriculum-writer",
+        "title": "EdTech Content Writer & Curriculum Designer",
+        "category": "Private & Skill-Based",
+        "state": "All India",
+        "min_qualification": "Graduate",
+        "allowed_streams": [
+          "Arts",
+          "Science",
+          "Commerce",
+          "Any"
+        ],
+        "age_min": 20,
+        "age_max": 45,
+        "effort_tag": "Skill-First",
+        "selection_odds": "Sample-Driven",
+        "avg_timeline_months": 2,
+        "in_hand_salary": "₹22,000 - ₹45,000/mo",
+        "five_year_growth": "₹55,000 - ₹1,00,000/mo",
+        "syllabus_overlap": [
+          "private-school-teaching",
+          "digital-marketing",
+          "ugc-net"
+        ],
+        "reality_check": [
+          "Generic AI-replaceable blog writing is shrinking; structured subject-matter & assessment design still hires.",
+          "Remote and freelance work is common, making it a strong income bridge during govt exam prep.",
+          "Hiring tests almost always require a timed writing or lesson-plan sample."
+        ],
+        "plan_b": [
+          "Technical Documentation Writer",
+          "Instructional Designer",
+          "Freelance Copywriter"
+        ],
+        "official_url": "https://www.ncs.gov.in"
+      },
+      {
+        "id": "ui-ux-designer",
+        "title": "UI/UX Product Designer (Figma)",
+        "category": "Private & Skill-Based",
+        "state": "All India",
+        "min_qualification": "12th",
+        "allowed_streams": [
+          "Any"
+        ],
+        "age_min": 18,
+        "age_max": 40,
+        "effort_tag": "Skill-First",
+        "selection_odds": "Portfolio-Driven",
+        "avg_timeline_months": 5,
+        "in_hand_salary": "₹30,000 - ₹55,000/mo",
+        "five_year_growth": "₹85,000 - ₹1,60,000/mo",
+        "syllabus_overlap": [
+          "frontend-dev",
+          "digital-marketing"
+        ],
+        "reality_check": [
+          "Recruiters reject portfolios that only show pretty Dribbble screens without UX problem-solving case studies.",
+          "Takes 2–3 months of intense Figma practice and real app redesigns to look job-ready.",
+          "Understanding basic HTML/CSS gives you a major edge in startup interviews."
+        ],
+        "plan_b": [
+          "Graphic & Brand Designer",
+          "Webflow / Framer Freelancer",
+          "Frontend Developer"
+        ],
+        "official_url": "https://roadmap.sh/ux-design"
+      },
+      {
+        "id": "private-bank-ops",
+        "title": "Private Bank Operations & Relationship Officer",
+        "category": "Private & Skill-Based",
+        "state": "All India",
+        "min_qualification": "Graduate",
+        "allowed_streams": [
+          "Any"
+        ],
+        "age_min": 21,
+        "age_max": 32,
+        "effort_tag": "Moderate",
+        "selection_odds": "1 in ~25",
+        "avg_timeline_months": 2,
+        "in_hand_salary": "₹25,000 - ₹42,000/mo",
+        "five_year_growth": "₹55,000 - ₹95,000/mo",
+        "syllabus_overlap": [
+          "ibps-po",
+          "ibps-clerk",
+          "accounting-gst"
+        ],
+        "reality_check": [
+          "Avoid expensive 'diploma-to-job' bank programs unless you verify the fixed salary vs. variable sales target.",
+          "Retail banking roles come with strict monthly CASA, credit card, and insurance sales pressure.",
+          "Back-office operations and credit underwriting have much lower attrition than branch sales."
+        ],
+        "plan_b": [
+          "IBPS PO / Clerk",
+          "NBFC Credit Executive",
+          "Insurance Claims Analyst"
+        ],
+        "official_url": "https://www.ncs.gov.in"
+      },
+      {
+        "id": "accounting-gst",
+        "title": "Accounting, GST & Tally Executive",
+        "category": "Private & Skill-Based",
+        "state": "All India",
+        "min_qualification": "12th",
+        "allowed_streams": [
+          "Commerce",
+          "Any"
+        ],
+        "age_min": 18,
+        "age_max": 45,
+        "effort_tag": "Skill-First",
+        "selection_odds": "1 in ~15",
+        "avg_timeline_months": 3,
+        "in_hand_salary": "₹18,000 - ₹32,000/mo",
+        "five_year_growth": "₹40,000 - ₹75,000/mo",
+        "syllabus_overlap": [
+          "private-bank-ops",
+          "ibps-clerk"
+        ],
+        "reality_check": [
+          "Every Tier-2/3 town has steady demand at CA firms and SMEs, making it easy to find local work.",
+          "Starting pay is modest until you learn hands-on GST filing, TDS returns, and Zoho Books/Tally Prime.",
+          "Strong stepping stone into independent freelance bookkeeping for local businesses."
+        ],
+        "plan_b": [
+          "Freelance GST / Bookkeeping",
+          "SME Finance Manager",
+          "Bank Clerk"
+        ],
+        "official_url": "https://www.gst.gov.in"
+      }
+    ];
+
+    const QUAL_DISPLAY_MAP = {
+      '10th': '10th Pass',
+      '12th': '12th Pass',
+      'Graduate': 'Graduate',
+      'B.Ed / D.El.Ed': 'Graduate + B.Ed',
+      'Postgraduate': 'Post-Graduate'
+    };
+
+    const STREAM_ALIAS_MAP = {
+      'Arts / Humanities': 'Arts',
+      'Science': 'Science',
+      'Commerce': 'Commerce',
+      'Any': 'Any'
+    };
+
+    const PORTAL_LABEL_MAP = {
+      'ssc.gov.in': 'Official SSC Portal',
+      'www.rrbcdg.gov.in': 'Official RRB Portal',
+      'www.ibps.in': 'Official IBPS Portal',
+      'psc.wb.gov.in': 'Official WBPSC Portal',
+      'upsc.gov.in': 'Official UPSC Portal',
+      'ctet.nic.in': 'Official CTET Portal',
+      'kvsangathan.nic.in': 'Official KVS Portal',
+      'www.westbengalssc.com': 'Official WBSSC Portal',
+      'ugcnet.nta.ac.in': 'Official UGC NET Portal',
+      'www.cbse.gov.in': 'Official CBSE Portal',
+      'roadmap.sh': 'Free Skill Roadmap',
+      'skillshop.withgoogle.com': 'Free Google Skillshop',
+      'www.ncs.gov.in': 'National Career Service',
+      'www.gst.gov.in': 'Official GST Portal'
+    };
+
+    function getPortalLabel(urlStr) {
+      try {
+        const host = new URL(urlStr).hostname;
+        return PORTAL_LABEL_MAP[host] || 'Official Portal';
+      } catch (e) {
+        return 'Official Portal';
+      }
+    }
+
+    function shortTitle(title) {
+      return title.split('(')[0].trim();
+    }
+
+    function formatTimeline(months) {
+      return `~${months} ${months === 1 ? 'mo' : 'mos'}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Normalize raw JSON records into the shape used by the UI
+    const PATH_BY_ID = new Map(RAW_CAREER_PATHS.map((item) => [item.id, item]));
+    const CAREER_PATHS = RAW_CAREER_PATHS.map((item) => ({
+      id: item.id,
+      title: item.title,
+      category: item.category,
+      scope: item.state,
+      stateScope: item.state === 'All India' ? 'ALL' : item.state,
+      minQualification: QUAL_DISPLAY_MAP[item.min_qualification] || item.min_qualification,
+      rawQualification: item.min_qualification,
+      streams: item.allowed_streams || ['Any'],
+      ageMin: item.age_min,
+      ageMax: item.age_max,
+      ageNote: `${item.age_min}–${item.age_max} yrs (General)`,
+      odds: item.selection_odds,
+      timeline: formatTimeline(item.avg_timeline_months),
+      avgTimelineMonths: item.avg_timeline_months,
+      inHandPay: item.in_hand_salary,
+      fiveYearGrowth: item.five_year_growth,
+      effort: item.effort_tag,
+      overlap: (item.syllabus_overlap || [])
+        .map((targetId) => {
+          const target = PATH_BY_ID.get(targetId);
+          if (!target) return null;
+          return {
+            id: target.id,
+            label: shortTitle(target.title),
+            fullTitle: target.title
+          };
+        })
+        .filter(Boolean),
+      realityCheck: item.reality_check || [],
+      planB: item.plan_b || [],
+      url: item.official_url,
+      urlLabel: getPortalLabel(item.official_url)
+    }));
+
+    // Qualification hierarchy mapping
+    const QUALIFICATION_UNLOCKS = {
+      '10th Pass': ['10th Pass'],
+      '12th Pass': ['10th Pass', '12th Pass'],
+      'Graduate': ['10th Pass', '12th Pass', 'Graduate'],
+      'Graduate + B.Ed': ['10th Pass', '12th Pass', 'Graduate', 'Graduate + B.Ed'],
+      'Post-Graduate': ['10th Pass', '12th Pass', 'Graduate', 'Post-Graduate']
+    };
+
+    const CATEGORIES = ['All', 'Govt & PSU', 'Teaching & Academic', 'Private & Skill-Based'];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      qualification: 'Graduate',
+      stream: 'Any',
+      age: 23,
+      selectedState: 'All India (Show All)',
+      activeCategory: 'All',
+      pinnedIds: [], // Max 2
+      activeDetailId: null,
+      filterExpandedMobile: true
+    };
+
+    // =========================================================================
+    // 3. DOM REFERENCES
+    // =========================================================================
+    const els = {
+      qualificationSelect: document.getElementById('qualificationSelect'),
+      streamSelect: document.getElementById('streamSelect'),
+      stateSelect: document.getElementById('stateSelect'),
+      ageSlider: document.getElementById('ageSlider'),
+      ageBadge: document.getElementById('ageBadge'),
+      resetFiltersBtn: document.getElementById('resetFiltersBtn'),
+      emptyResetBtn: document.getElementById('emptyResetBtn'),
+      toggleFilterBtn: document.getElementById('toggleFilterBtn'),
+      toggleFilterText: document.getElementById('toggleFilterText'),
+      toggleFilterChevron: document.getElementById('toggleFilterChevron'),
+      filterBody: document.getElementById('filterBody'),
+      mobileFilterSummary: document.getElementById('mobileFilterSummary'),
+      resultCountBanner: document.getElementById('resultCountBanner'),
+      categoryTabs: document.getElementById('categoryTabs'),
+      resultsGrid: document.getElementById('resultsGrid'),
+      emptyState: document.getElementById('emptyState'),
+      compareBar: document.getElementById('compareBar'),
+      compareBarPills: document.getElementById('compareBarPills'),
+      clearCompareBtn: document.getElementById('clearCompareBtn'),
+      openCompareModalBtn: document.getElementById('openCompareModalBtn'),
+      detailModal: document.getElementById('detailModal'),
+      closeDetailModalBtn: document.getElementById('closeDetailModalBtn'),
+      detailBadges: document.getElementById('detailBadges'),
+      detailTitle: document.getElementById('detailTitle'),
+      detailBody: document.getElementById('detailBody'),
+      detailCompareToggleBtn: document.getElementById('detailCompareToggleBtn'),
+      detailOfficialLink: document.getElementById('detailOfficialLink'),
+      detailOfficialLinkText: document.getElementById('detailOfficialLinkText'),
+      compareModal: document.getElementById('compareModal'),
+      closeCompareModalBtn: document.getElementById('closeCompareModalBtn'),
+      doneCompareBtn: document.getElementById('doneCompareBtn'),
+      compareModalBody: document.getElementById('compareModalBody'),
+      copyWhatsAppBtn: document.getElementById('copyWhatsAppBtn'),
+      toast: document.getElementById('toast'),
+      toastMessage: document.getElementById('toastMessage')
+    };
+
+    // =========================================================================
+    // 4. FILTERING & HELPERS
+    // =========================================================================
+    function getEligiblePaths() {
+      const allowedQuals = QUALIFICATION_UNLOCKS[state.qualification] || ['10th Pass'];
+      const normalizedStream = STREAM_ALIAS_MAP[state.stream] || state.stream;
+
+      return CAREER_PATHS.filter((path) => {
+        const qualMatch = allowedQuals.includes(path.minQualification);
+        const streamMatch =
+          normalizedStream === 'Any' ||
+          path.streams.includes('Any') ||
+          path.streams.includes(normalizedStream);
+        const ageMatch = state.age >= path.ageMin && state.age <= path.ageMax;
+        const stateMatch =
+          path.stateScope === 'ALL' ||
+          state.selectedState === 'All India (Show All)' ||
+          path.stateScope === state.selectedState;
+
+        return qualMatch && streamMatch && ageMatch && stateMatch;
+      });
+    }
+
+    function getEffortBadgeClass(effort) {
+      if (effort === 'Skill-First') {
+        return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      }
+      if (effort === 'Moderate') {
+        return 'bg-amber-50 text-amber-700 border-amber-200';
+      }
+      return 'bg-rose-50 text-rose-700 border-rose-200';
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      els.toastMessage.textContent = msg;
+      els.toast.classList.remove('hidden');
+      els.toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        els.toast.classList.add('hidden');
+        els.toast.classList.remove('flex');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // 5. RENDERING FUNCTIONS
+    // =========================================================================
+    function renderAll() {
+      const eligible = getEligiblePaths();
+
+      // Update summary & banner
+      els.ageBadge.textContent = `${state.age} yrs`;
+      els.mobileFilterSummary.textContent = `${state.qualification} • Age ${state.age} • ${
+        state.selectedState === 'All India (Show All)' ? 'All India' : state.selectedState
+      }`;
+      els.resultCountBanner.textContent = `Showing ${eligible.length} of ${CAREER_PATHS.length} paths you qualify for`;
+
+      renderCategoryTabs(eligible);
+
+      const visiblePaths =
+        state.activeCategory === 'All'
+          ? eligible
+          : eligible.filter((p) => p.category === state.activeCategory);
+
+      renderCards(visiblePaths);
+      renderCompareBar();
+    }
+
+    function renderCategoryTabs(eligible) {
+      els.categoryTabs.innerHTML = CATEGORIES.map((cat) => {
+        const count =
+          cat === 'All' ? eligible.length : eligible.filter((p) => p.category === cat).length;
+        const isActive = state.activeCategory === cat;
+        const activeCls = isActive
+          ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+          : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100';
+        const badgeCls = isActive ? 'bg-indigo-500 text-white' : 'bg-slate-100 text-slate-600';
+
+        return `
+          <button
+            type="button"
+            data-category="${escapeHtml(cat)}"
+            class="category-tab shrink-0 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold transition ${activeCls}"
+          >
+            <span>${escapeHtml(cat)}</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[11px] font-bold ${badgeCls}">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.category-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeCategory = btn.dataset.category;
+          renderAll();
+        });
+      });
+    }
+
+    function renderCards(paths) {
+      if (paths.length === 0) {
+        els.resultsGrid.innerHTML = '';
+        els.emptyState.classList.remove('hidden');
+        return;
+      }
+
+      els.emptyState.classList.add('hidden');
+      els.resultsGrid.innerHTML = paths
+        .map((path) => {
+          const isPinned = state.pinnedIds.includes(path.id);
+          const effortCls = getEffortBadgeClass(path.effort);
+          const compareBtnCls = isPinned
+            ? 'bg-indigo-50 border-indigo-300 text-indigo-700'
+            : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50';
+
+          return `
+            <article class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-indigo-200 transition p-4 sm:p-5 flex flex-col justify-between gap-4">
+              <div>
+                <!-- Badges Row -->
+                <div class="flex flex-wrap items-center gap-1.5 mb-2.5">
+                  <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-semibold">
+                    ${escapeHtml(path.category)}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-semibold">
+                    ${escapeHtml(path.scope)}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-md border text-[11px] font-semibold ${effortCls}">
+                    ${escapeHtml(path.effort)}
+                  </span>
+                </div>
+
+                <!-- Title -->
+                <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+                  ${escapeHtml(path.title)}
+                </h3>
+
+                <!-- 3-Column Metrics Strip -->
+                <div class="mt-3.5 grid grid-cols-3 gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                  <div>
+                    <p class="text-[10px] uppercase tracking-wider font-semibold text-slate-400">Selection Odds</p>
+                    <p class="text-xs sm:text-sm font-bold text-slate-800 mt-0.5 leading-tight">${escapeHtml(path.odds)}</p>
+                  </div>
+                  <div class="border-l border-slate-200 pl-2">
+                    <p class="text-[10px] uppercase tracking-wider font-semibold text-slate-400">Timeline</p>
+                    <p class="text-xs sm:text-sm font-bold text-slate-800 mt-0.5 leading-tight">${escapeHtml(path.timeline)}</p>
+                  </div>
+                  <div class="border-l border-slate-200 pl-2">
+                    <p class="text-[10px] uppercase tracking-wider font-semibold text-slate-400">In-Hand Pay</p>
+                    <p class="text-xs sm:text-sm font-bold text-emerald-700 mt-0.5 leading-tight">${escapeHtml(path.inHandPay)}</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  data-detail-id="${escapeHtml(path.id)}"
+                  class="open-detail-btn flex-1 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition shadow-xs"
+                >
+                  Reality Check &amp; Plan-B
+                </button>
+                <button
+                  type="button"
+                  data-compare-id="${escapeHtml(path.id)}"
+                  class="toggle-compare-btn px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold transition shrink-0 ${compareBtnCls}"
+                >
+                  ${isPinned ? '✓ Pinned' : '+ Compare'}
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      // Attach listeners
+      document.querySelectorAll('.open-detail-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openDetailModal(btn.dataset.detailId));
+      });
+      document.querySelectorAll('.toggle-compare-btn').forEach((btn) => {
+        btn.addEventListener('click', () => toggleComparePin(btn.dataset.compareId));
+      });
+    }
+
+    // =========================================================================
+    // 6. DEEP-DIVE MODAL
+    // =========================================================================
+    function openDetailModal(pathId) {
+      const path = CAREER_PATHS.find((p) => p.id === pathId);
+      if (!path) return;
+      state.activeDetailId = pathId;
+
+      const effortCls = getEffortBadgeClass(path.effort);
+      els.detailBadges.innerHTML = `
+        <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-semibold">${escapeHtml(path.category)}</span>
+        <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[11px] font-semibold">${escapeHtml(path.scope)}</span>
+        <span class="px-2 py-0.5 rounded-md border text-[11px] font-semibold ${effortCls}">${escapeHtml(path.effort)}</span>
+      `;
+      els.detailTitle.textContent = path.title;
+
+      const overlapHtml = path.overlap
+        .map(
+          (ov) => `
+          <button
+            type="button"
+            data-jump-id="${escapeHtml(ov.id)}"
+            title="${escapeHtml(ov.fullTitle)}"
+            class="overlap-jump-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-xs font-semibold transition"
+          >
+            <span>${escapeHtml(ov.label)}</span>
+            <span aria-hidden="true" class="text-indigo-400">→</span>
+          </button>
+        `
+        )
+        .join('');
+
+      const planBHtml = path.planB
+        .map(
+          (item) => `
+          <span class="px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+            ${escapeHtml(item)}
+          </span>
+        `
+        )
+        .join('');
+
+      const streamsText = path.streams.includes('Any')
+        ? 'Any Stream'
+        : path.streams.join(', ');
+
+      els.detailBody.innerHTML = `
+        <!-- Quick Metrics -->
+        <div class="grid grid-cols-3 gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+          <div>
+            <p class="text-[10px] uppercase font-bold text-slate-400">Selection Odds</p>
+            <p class="text-sm font-bold text-slate-900 mt-0.5">${escapeHtml(path.odds)}</p>
+          </div>
+          <div class="border-l border-slate-200 pl-2.5">
+            <p class="text-[10px] uppercase font-bold text-slate-400">Avg Timeline</p>
+            <p class="text-sm font-bold text-slate-900 mt-0.5">${escapeHtml(path.timeline)}</p>
+          </div>
+          <div class="border-l border-slate-200 pl-2.5">
+            <p class="text-[10px] uppercase font-bold text-slate-400">In-Hand Pay</p>
+            <p class="text-sm font-bold text-emerald-700 mt-0.5">${escapeHtml(path.inHandPay)}</p>
+          </div>
+        </div>
+
+        <!-- The Honest Truth -->
+        <div class="p-4 rounded-2xl bg-rose-50/70 border border-rose-200">
+          <h4 class="text-xs uppercase tracking-wider font-extrabold text-rose-700 mb-2.5 flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+            </svg>
+            The Honest Truth (What Coaching Centers Skip)
+          </h4>
+          <ul class="space-y-2 text-slate-800">
+            ${path.realityCheck
+              .map(
+                (point) => `
+              <li class="flex items-start gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-rose-500 mt-1.5 shrink-0"></span>
+                <span>${escapeHtml(point)}</span>
+              </li>
+            `
+              )
+              .join('')}
+          </ul>
+        </div>
+
+        <!-- Eligibility & 5-Yr Growth -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <p class="text-[11px] font-bold uppercase text-slate-400">Min Qualification &amp; Age</p>
+            <p class="font-semibold text-slate-800 mt-1">${escapeHtml(path.rawQualification)} (${escapeHtml(streamsText)})</p>
+            <p class="text-xs text-slate-600 mt-0.5">${escapeHtml(path.ageNote)}</p>
+            <p class="text-[11px] text-slate-400 mt-1">Note: Standard OBC/SC/ST/PwD relaxations apply for Govt exams.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <p class="text-[11px] font-bold uppercase text-slate-400">Scope &amp; 5-Year Growth</p>
+            <p class="font-semibold text-slate-800 mt-1">${escapeHtml(path.scope)} &bull; ${escapeHtml(path.effort)}</p>
+            <p class="text-xs text-emerald-700 font-semibold mt-0.5">${escapeHtml(path.fiveYearGrowth)}</p>
+          </div>
+        </div>
+
+        <!-- Syllabus Overlap -->
+        <div>
+          <h4 class="text-xs uppercase tracking-wider font-extrabold text-slate-500 mb-2">
+            Syllabus / Skill Overlap (Tap to Explore)
+          </h4>
+          <div class="flex flex-wrap gap-2">
+            ${overlapHtml || '<span class="text-xs text-slate-400">No direct overlaps listed.</span>'}
+          </div>
+        </div>
+
+        <!-- Plan-B Exit Ramp -->
+        <div>
+          <h4 class="text-xs uppercase tracking-wider font-extrabold text-emerald-700 mb-2">
+            Plan-B Exit Ramp (If 1–2 Attempts Don't Work Out)
+          </h4>
+          <div class="flex flex-wrap gap-2">
+            ${planBHtml}
+          </div>
+        </div>
+      `;
+
+      // Update footer controls
+      updateDetailCompareButton();
+      els.detailOfficialLink.href = path.url;
+      els.detailOfficialLinkText.textContent = path.urlLabel;
+
+      // Attach overlap jump listeners
+      els.detailBody.querySelectorAll('.overlap-jump-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openDetailModal(btn.dataset.jumpId);
+          els.detailBody.scrollTop = 0;
+        });
+      });
+
+      els.detailModal.classList.remove('hidden');
+      els.detailModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function updateDetailCompareButton() {
+      const isPinned = state.pinnedIds.includes(state.activeDetailId);
+      els.detailCompareToggleBtn.textContent = isPinned ? '✓ Pinned for Compare' : '+ Pin to Compare';
+    }
+
+    function closeDetailModal() {
+      els.detailModal.classList.add('hidden');
+      els.detailModal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    // =========================================================================
+    // 7. SIDE-BY-SIDE COMPARATOR
+    // =========================================================================
+    function toggleComparePin(pathId) {
+      const idx = state.pinnedIds.indexOf(pathId);
+      if (idx > -1) {
+        state.pinnedIds.splice(idx, 1);
+      } else {
+        if (state.pinnedIds.length >= 2) {
+          showToast('Max 2 paths can be compared at once. Remove one first.');
+          return;
+        }
+        state.pinnedIds.push(pathId);
+      }
+      renderAll();
+      if (state.activeDetailId === pathId) {
+        updateDetailCompareButton();
+      }
+    }
+
+    function renderCompareBar() {
+      if (state.pinnedIds.length === 0) {
+        els.compareBar.classList.add('translate-y-full');
+        return;
+      }
+
+      els.compareBar.classList.remove('translate-y-full');
+      els.compareBarPills.innerHTML = state.pinnedIds
+        .map((id) => {
+          const p = CAREER_PATHS.find((item) => item.id === id);
+          if (!p) return '';
+          return `
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-semibold text-white">
+              <span class="truncate max-w-[140px] sm:max-w-[200px]">${escapeHtml(p.title)}</span>
+              <button type="button" data-unpin-id="${escapeHtml(id)}" class="unpin-btn text-slate-400 hover:text-rose-400 font-bold ml-1">&times;</button>
+            </span>
+          `;
+        })
+        .join('');
+
+      if (state.pinnedIds.length === 1) {
+        els.compareBarPills.innerHTML += `<span class="text-xs text-slate-400">Pick 1 more path to compare</span>`;
+        els.openCompareModalBtn.disabled = true;
+      } else {
+        els.openCompareModalBtn.disabled = false;
+      }
+
+      document.querySelectorAll('.unpin-btn').forEach((btn) => {
+        btn.addEventListener('click', () => toggleComparePin(btn.dataset.unpinId));
+      });
+    }
+
+    function openCompareModal() {
+      if (state.pinnedIds.length < 2) return;
+      const [p1, p2] = state.pinnedIds.map((id) => CAREER_PATHS.find((p) => p.id === id));
+      if (!p1 || !p2) return;
+
+      const rows = [
+        { label: 'Category', v1: p1.category, v2: p2.category },
+        { label: 'State Scope', v1: p1.scope, v2: p2.scope },
+        { label: 'Effort Level', v1: p1.effort, v2: p2.effort },
+        { label: 'Min Qualification', v1: p1.rawQualification, v2: p2.rawQualification },
+        { label: 'Age Limit (Gen)', v1: p1.ageNote, v2: p2.ageNote },
+        { label: 'Selection Odds', v1: p1.odds, v2: p2.odds, highlight: true },
+        { label: 'Avg Timeline', v1: p1.timeline, v2: p2.timeline },
+        { label: 'Starting In-Hand', v1: p1.inHandPay, v2: p2.inHandPay, pay: true },
+        { label: '5-Year Growth', v1: p1.fiveYearGrowth, v2: p2.fiveYearGrowth },
+        { label: 'Plan-B Safety', v1: p1.planB.join(' • '), v2: p2.planB.join(' • ') }
+      ];
+
+      els.compareModalBody.innerHTML = `
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200">
+                <th class="py-2.5 pr-3 text-[11px] uppercase tracking-wider font-bold text-slate-400 w-1/4">Metric</th>
+                <th class="py-2.5 px-3 text-xs sm:text-sm font-extrabold text-indigo-700 bg-indigo-50/50 rounded-tl-xl w-[37.5%]">${escapeHtml(p1.title)}</th>
+                <th class="py-2.5 pl-3 text-xs sm:text-sm font-extrabold text-slate-900 bg-slate-50 rounded-tr-xl w-[37.5%]">${escapeHtml(p2.title)}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+              ${rows
+                .map(
+                  (r) => `
+                <tr>
+                  <td class="py-3 pr-3 font-semibold text-slate-500 align-top">${escapeHtml(r.label)}</td>
+                  <td class="py-3 px-3 bg-indigo-50/20 align-top ${
+                    r.pay ? 'font-bold text-emerald-700' : r.highlight ? 'font-bold text-slate-900' : 'text-slate-800'
+                  }">${escapeHtml(r.v1)}</td>
+                  <td class="py-3 pl-3 align-top ${
+                    r.pay ? 'font-bold text-emerald-700' : r.highlight ? 'font-bold text-slate-900' : 'text-slate-800'
+                  }">${escapeHtml(r.v2)}</td>
+                </tr>
+              `
+                )
+                .join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      els.compareModal.classList.remove('hidden');
+      els.compareModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCompareModal() {
+      els.compareModal.classList.add('hidden');
+      els.compareModal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function copyComparisonForWhatsApp() {
+      if (state.pinnedIds.length < 2) return;
+      const [p1, p2] = state.pinnedIds.map((id) => CAREER_PATHS.find((p) => p.id === id));
+      if (!p1 || !p2) return;
+
+      const text = [
+        `*Unbiased Career Comparison*`,
+        `1) *${p1.title}* vs 2) *${p2.title}*`,
+        ``,
+        `• *Selection Odds:* ${p1.odds}  |  ${p2.odds}`,
+        `• *Timeline:* ${p1.timeline}  |  ${p2.timeline}`,
+        `• *Starting In-Hand:* ${p1.inHandPay}  |  ${p2.inHandPay}`,
+        `• *5-Yr Growth:* ${p1.fiveYearGrowth}  |  ${p2.fiveYearGrowth}`,
+        `• *Effort:* ${p1.effort}  |  ${p2.effort}`,
+        `• *Plan-B:* ${p1.planB[0]}  |  ${p2.planB[0]}`,
+        ``,
+        `_Generated via Unbiased Career & Exam Path Explorer (Zero Coaching Ads)_`
+      ].join('\n');
+
+      // Use execCommand('copy') fallback for reliable iFrame/mobile clipboard support
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast('Comparison copied! Ready to paste on WhatsApp.'),
+          () => fallbackCopyText(text)
+        );
+      } else {
+        fallbackCopyText(text);
+      }
+    }
+
+    function fallbackCopyText(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Comparison copied! Ready to paste on WhatsApp.');
+      } catch (err) {
+        showToast('Could not copy automatically. Please try again.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // 8. EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    function resetFilters() {
+      state.qualification = 'Graduate';
+      state.stream = 'Any';
+      state.age = 23;
+      state.selectedState = 'All India (Show All)';
+      state.activeCategory = 'All';
+
+      els.qualificationSelect.value = state.qualification;
+      els.streamSelect.value = state.stream;
+      els.ageSlider.value = state.age;
+      els.stateSelect.value = state.selectedState;
+      renderAll();
+    }
+
+    els.qualificationSelect.addEventListener('change', (e) => {
+      state.qualification = e.target.value;
+      renderAll();
+    });
+
+    els.streamSelect.addEventListener('change', (e) => {
+      state.stream = e.target.value;
+      renderAll();
+    });
+
+    els.stateSelect.addEventListener('change', (e) => {
+      state.selectedState = e.target.value;
+      renderAll();
+    });
+
+    els.ageSlider.addEventListener('input', (e) => {
+      state.age = parseInt(e.target.value, 10);
+      renderAll();
+    });
+
+    els.resetFiltersBtn.addEventListener('click', resetFilters);
+    els.emptyResetBtn.addEventListener('click', resetFilters);
+
+    els.toggleFilterBtn.addEventListener('click', () => {
+      state.filterExpandedMobile = !state.filterExpandedMobile;
+      els.filterBody.classList.toggle('hidden', !state.filterExpandedMobile);
+      els.filterBody.classList.toggle('sm:grid', !state.filterExpandedMobile);
+      els.toggleFilterText.textContent = state.filterExpandedMobile ? 'Hide' : 'Edit';
+      els.toggleFilterChevron.classList.toggle('rotate-180', state.filterExpandedMobile);
+    });
+
+    els.closeDetailModalBtn.addEventListener('click', closeDetailModal);
+    els.detailModal.addEventListener('click', (e) => {
+      if (e.target === els.detailModal) closeDetailModal();
+    });
+    els.detailCompareToggleBtn.addEventListener('click', () => {
+      if (state.activeDetailId) toggleComparePin(state.activeDetailId);
+    });
+
+    els.clearCompareBtn.addEventListener('click', () => {
+      state.pinnedIds = [];
+      renderAll();
+    });
+    els.openCompareModalBtn.addEventListener('click', openCompareModal);
+    els.closeCompareModalBtn.addEventListener('click', closeCompareModal);
+    els.doneCompareBtn.addEventListener('click', closeCompareModal);
+    els.compareModal.addEventListener('click', (e) => {
+      if (e.target === els.compareModal) closeCompareModal();
+    });
+    els.copyWhatsAppBtn.addEventListener('click', copyComparisonForWhatsApp);
+
+    // Close modals on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDetailModal();
+        closeCompareModal();
+      }
+    });
+
+    // Initial render
+    renderAll();
+  </script>
+</body>
+</html>
